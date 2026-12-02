@@ -1,10 +1,10 @@
 .env
 .env.*
 !.env.example
-target/
-.mvn/
-node_modules/
-.next/
-out/
-.DS_Store
+**/node_modules/
+**/.next/
+**/target/
 *.log
+*.class
+.DS_Store
+.idea/
