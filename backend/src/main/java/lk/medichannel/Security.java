@@ -24,7 +24,10 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 class Security {
 
   @Bean
-  SecurityFilterChain security(HttpSecurity http, JwtFilter jwt) throws Exception {
+  SecurityFilterChain securityFilterChain(
+    HttpSecurity http,
+    JwtFilter jwt
+  ) throws Exception {
     http
       .csrf(csrf -> csrf.disable())
       .cors(Customizer.withDefaults())

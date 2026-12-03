@@ -40,3 +40,17 @@ Copy `.env.example` to `.env` (for backend/local scripts) and `frontend/.env.loc
    npm install
    npm run dev
    ```
+
+## Running with Docker Compose
+1. Generate a local `.env` file if you do not already have one:
+   ```bash
+   node scripts/setup.mjs
+   ```
+   The setup script preserves an existing `.env`; keep this file private and out of Git.
+2. Build and start the services:
+   ```bash
+   docker compose up --build
+   ```
+3. Open the frontend at `http://localhost:3000` and the API at `http://localhost:8080`.
+
+The API receives its database and cryptographic secrets from `.env` at runtime. The frontend receives only its public API and WebSocket URLs as build arguments; `API_BASE_URL` points to the API service on the Compose network.
