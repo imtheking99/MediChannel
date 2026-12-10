@@ -1,0 +1,207 @@
+[
+  {
+    "name": "Health",
+    "description": "GET /health reports a reachable database.",
+    "result": "PASS"
+  },
+  {
+    "name": "Guest search",
+    "description": "An anonymous visitor can filter sessions by type.",
+    "result": "PASS"
+  },
+  {
+    "name": "Guest protection",
+    "description": "A request to the appointment list without a token receives 401.",
+    "result": "PASS"
+  },
+  {
+    "name": "Patient registration validation",
+    "description": "Submit an invalid NIC and confirm the API rejects the profile.",
+    "result": "PASS"
+  },
+  {
+    "name": "Patient registration",
+    "description": "Register a fictional customer and sign in with the new account.",
+    "result": "PASS"
+  },
+  {
+    "name": "Unique email",
+    "description": "Attempt a second registration with the same email and a different NIC.",
+    "result": "PASS"
+  },
+  {
+    "name": "Unique NIC",
+    "description": "Attempt a second registration with the same NIC and a different email.",
+    "result": "PASS"
+  },
+  {
+    "name": "Role bootstrap",
+    "description": "Authenticate the four seeded roles and check their account projections.",
+    "result": "PASS"
+  },
+  {
+    "name": "Patient denied reports",
+    "description": "A customer receives 403 on the reports endpoint.",
+    "result": "PASS"
+  },
+  {
+    "name": "Manager denied audit",
+    "description": "A manager receives 403 on the admin audit endpoint.",
+    "result": "PASS"
+  },
+  {
+    "name": "Directory",
+    "description": "Read demo doctor and room IDs from the public and management directories.",
+    "result": "PASS"
+  },
+  {
+    "name": "Room validation",
+    "description": "A physical session without a room receives 400.",
+    "result": "PASS"
+  },
+  {
+    "name": "Capacity range",
+    "description": "A session with 61 places receives 400.",
+    "result": "PASS"
+  },
+  {
+    "name": "Create session",
+    "description": "Create an open physical session with four appointment numbers.",
+    "result": "PASS"
+  },
+  {
+    "name": "Overlap rejection",
+    "description": "A second session for the same consultant at the same time receives 409.",
+    "result": "PASS"
+  },
+  {
+    "name": "Book physical",
+    "description": "Book the visit and verify its initial number, amount, room and estimate.",
+    "result": "PASS"
+  },
+  {
+    "name": "Duplicate booking",
+    "description": "A second active booking for the same patient receives 409.",
+    "result": "PASS"
+  },
+  {
+    "name": "Visit ownership",
+    "description": "A different patient cannot open this booking record.",
+    "result": "PASS"
+  },
+  {
+    "name": "Manager medical privacy",
+    "description": "The manager cannot open the patient’s medical record.",
+    "result": "PASS"
+  },
+  {
+    "name": "Admin medical privacy",
+    "description": "The administrator cannot open the patient’s medical record.",
+    "result": "PASS"
+  },
+  {
+    "name": "Treating doctor access",
+    "description": "The assigned doctor sees the decrypted reason.",
+    "result": "PASS"
+  },
+  {
+    "name": "Unpaid cancellation",
+    "description": "Cancel a future unpaid booking and retain its cancelled row.",
+    "result": "PASS"
+  },
+  {
+    "name": "Never reuse a number",
+    "description": "Rebook the same session and check that the next number is two.",
+    "result": "PASS"
+  },
+  {
+    "name": "Estimate after delay",
+    "description": "A 20 minute delay produces a 20 minute shift in the estimate.",
+    "result": "PASS"
+  },
+  {
+    "name": "Delay notification",
+    "description": "The affected patient has a stored delay notification.",
+    "result": "PASS"
+  },
+  {
+    "name": "Payment protection",
+    "description": "Mark a booking as paid and verify customer cancellation returns 409.",
+    "result": "PASS"
+  },
+  {
+    "name": "Physical queue",
+    "description": "Start the session, check that a booked patient must arrive, then call the patient.",
+    "result": "PASS"
+  },
+  {
+    "name": "Physical chat prohibited",
+    "description": "An in-person appointment cannot open an online chat room.",
+    "result": "PASS"
+  },
+  {
+    "name": "Consultation summary",
+    "description": "Save notes, complete the consultation and read the prescription as the patient.",
+    "result": "PASS"
+  },
+  {
+    "name": "One feedback",
+    "description": "Submit one rating and verify a duplicate receives 409.",
+    "result": "PASS"
+  },
+  {
+    "name": "Session closure",
+    "description": "End the completed physical session.",
+    "result": "PASS"
+  },
+  {
+    "name": "Last-number race",
+    "description": "Send two concurrent bookings for one place. Exactly one succeeds.",
+    "result": "PASS"
+  },
+  {
+    "name": "Room closed before call",
+    "description": "The winning patient receives 403 before the online appointment starts.",
+    "result": "PASS"
+  },
+  {
+    "name": "Online room opens",
+    "description": "Start the session, call the patient and open their online chat.",
+    "result": "PASS"
+  },
+  {
+    "name": "Private WebSocket message",
+    "description": "Authenticate with a one-use ticket, send chat via WebSocket and read the stored message.",
+    "result": "PASS"
+  },
+  {
+    "name": "Read-only archive",
+    "description": "Complete the online appointment and retain the encrypted chat history.",
+    "result": "PASS"
+  },
+  {
+    "name": "Session cancellation",
+    "description": "Cancel a booked session and verify the stored appointment and notification.",
+    "result": "PASS"
+  },
+  {
+    "name": "Temporary password",
+    "description": "New staff must replace their temporary password before opening reports.",
+    "result": "PASS"
+  },
+  {
+    "name": "Admin self-protection",
+    "description": "The administrator cannot deactivate their own account.",
+    "result": "PASS"
+  },
+  {
+    "name": "Audit trail",
+    "description": "Find a record opening in the audit log without any reason, diagnosis or prescription.",
+    "result": "PASS"
+  },
+  {
+    "name": "Login lock",
+    "description": "Five failed logins on a fresh account block the correct password.",
+    "result": "PASS"
+  }
+]

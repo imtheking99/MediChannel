@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Physical booking cutoff",
+    "description": "A session that starts in 45 minutes rejects a physical booking.",
+    "result": "PASS"
+  },
+  {
+    "name": "Online booking cutoff",
+    "description": "A session that starts in 20 minutes rejects an online booking.",
+    "result": "PASS"
+  },
+  {
+    "name": "Three-hour cancellation cutoff",
+    "description": "An online session in 90 minutes accepts a booking but denies a cancellation.",
+    "result": "PASS"
+  },
+  {
+    "name": "Room conflict across doctors",
+    "description": "Two different consultants cannot use the same room at overlapping times.",
+    "result": "PASS"
+  },
+  {
+    "name": "Different doctor blocked",
+    "description": "A doctor assigned to another session cannot read this reason for visit or list its patients.",
+    "result": "PASS"
+  },
+  {
+    "name": "Three-away alert",
+    "description": "At session start the fourth person has three ahead and receives the threshold alert.",
+    "result": "PASS"
+  },
+  {
+    "name": "Socket ownership",
+    "description": "An unrelated patient cannot type into the active online consultation.",
+    "result": "PASS"
+  },
+  {
+    "name": "Chat maximum length",
+    "description": "A 1,001-character message from the owner is refused.",
+    "result": "PASS"
+  },
+  {
+    "name": "Archived chat is read-only",
+    "description": "After completion the patient can read history but a new socket message is refused.",
+    "result": "PASS"
+  },
+  {
+    "name": "Account revocation",
+    "description": "Deactivate the second consultant and confirm their previously valid token receives 401.",
+    "result": "PASS"
+  }
+]
