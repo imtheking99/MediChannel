@@ -1,0 +1,8 @@
+digraph MediChannel {
+ graph [rankdir=TB,bgcolor="#ffffff",pad=.25,nodesep=.45,ranksep=.48];
+ node [shape=box,style="rounded,filled",fontname="DejaVu Sans",fontsize=12,color="#9fbeb4",fillcolor="#e7f2ec",margin=".18,.13"];
+ edge [color="#42756c",fontname="DejaVu Sans",fontsize=9,arrowsize=.65];
+ browser [label="Patient or staff browser"]; guest [label="Guest browser"]; next [label="Next.js App Router\nHTTP-only session cookie"]; ws [label="Spring WebSocket handler\nTicket exchange + ownership checks"]; spring [label="Spring REST API\nIdentity, clinic and operations services"]; datastore [label="PostgreSQL\nEncrypted records, queue and audit",fillcolor="#19554e",fontcolor=white];
+ {rank=same;guest;browser} {rank=same;next;ws}
+ browser->next [label="HTTPS"];guest->next [label="Search"];browser->ws [label="WSS"];guest->ws [label="Public changes"];next->spring [label="Bearer JWT"];ws->spring [label="Check / save"];spring->datastore [label="JPA + transactions"];spring->ws [label="After commit",constraint=false];
+}

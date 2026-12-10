@@ -1,0 +1,7 @@
+digraph ERD {
+ graph [rankdir=TB,bgcolor=white,pad=.18,nodesep=.20,ranksep=.38];
+ node [shape=box,style="rounded,filled",fillcolor="#edf5ef",color="#9ab7aa",fontname="DejaVu Sans",fontsize=10,margin=".09,.07"];
+ edge [color="#68877b",fontsize=8,fontname="DejaVu Sans",arrowsize=.6];
+ u[label="users\nPK id"]; p[label="patients\nPK/FK id"]; d[label="doctors\nPK/FK id · FK spec"]; sp[label="specialisations\nPK id"]; r[label="rooms\nPK id"]; s[label="sessions\nPK id · FK doctor, room"];a[label="appointments\nPK id · FK session_id, patient"];c[label="consultations\nPK/FK id"]; chat[label="chat_messages\nFK appointment, sender"]; n[label="notifications\nFK appointment, recipient"]; f[label="feedback\nUNIQUE FK appointment"]; log[label="audit_logs\nFK actor"]; notices[label="notices\nPK id"];
+ u->p[label="0..1"];u->d[label="0..1"];sp->d;r->s;d->s;s->a;p->a;a->c[label="0..1"];a->chat;a->n;a->f[label="0..1"];u->log;u->chat[style=dashed];u->n[style=dashed];{rank=same;u;sp;r;notices}
+}
