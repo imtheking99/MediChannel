@@ -1,4 +1,4 @@
-package lk.medichannel;
+﻿package lk.medichannel;
 
 import static lk.medichannel.Forms.*;
 
@@ -12,12 +12,14 @@ import org.springframework.transaction.annotation.Transactional;
 class Seed implements CommandLineRunner {
 
   final Identity ids;
+  final Crypto crypto;
   final Store db;
   final Clinic clinic;
   final Operations ops;
 
-  Seed(Identity ids, Store db, Clinic clinic, Operations ops) {
+  Seed(Identity ids, Crypto crypto, Store db, Clinic clinic, Operations ops) {
     this.ids = ids;
+    this.crypto = crypto;
     this.db = db;
     this.clinic = clinic;
     this.ops = ops;
@@ -26,15 +28,19 @@ class Seed implements CommandLineRunner {
   @Transactional
   public void run(String... args) {
     db.rows("select pg_advisory_xact_lock(404050)::text guard");
-    if (
-      db.rows("select id from users where role='ADMIN'").isEmpty()
-    ) ids.create(
-      "ADMIN",
-      "System administrator",
-      System.getenv("ADMIN_EMAIL"),
-      System.getenv("ADMIN_PASSWORD"),
-      false
-    );
+    if (db.rows("select id from users where role='ADMIN'").isEmpty()) {
+      String adminEmail = System.getenv("ADMIN_EMAIL");
+      String adminPassword = System.getenv("ADMIN_PASSWORD");
+      if (adminEmail != null && !adminEmail.isBlank() && adminPassword != null && !adminPassword.isBlank()) {
+        long adminId = db.id(
+          "insert into users(role,name_enc,email_enc,email_hash,password_hash,temporary) values('ADMIN',?1,?2,?3,'TEMP',false) returning id",
+          crypto.encrypt("System administrator"),
+          crypto.encrypt(adminEmail),
+          crypto.hash(adminEmail)
+        );
+        ids.password(adminId, adminPassword, false);
+      }
+    }
     if (
       !"true".equalsIgnoreCase(System.getenv("SEED_DEMO")) ||
       !db.rows("select id from doctors limit 1").isEmpty()
@@ -54,8 +60,8 @@ class Seed implements CommandLineRunner {
       pw,
       false
     );
-    var manager = new Actor(m, "MANAGER", 0, false);
-    var doctor = new Actor(d, "DOCTOR", 0, false);
+    var manager = new Actor(m, "MANAGER", "Demo Reception", false);
+    var doctor = new Actor(d, "DOCTOR", "Dr. Maya Senara", false);
     long spec = db.id(
       "insert into specialisations(name) values('General Medicine') returning id"
     );
@@ -80,7 +86,7 @@ class Seed implements CommandLineRunner {
           "Nila Sample",
           "patient@example.test",
           "000000000001",
-          LocalDate.of(2000, 4, 10),
+          "2000-04-10",
           "Female",
           "0700000001",
           "1 Example Crescent"
@@ -88,7 +94,7 @@ class Seed implements CommandLineRunner {
         pw
       )
     );
-    var patient = new Actor(p, "CUSTOMER", 0, false);
+    var patient = new Actor(p, "CUSTOMER", "Nila Sample", false);
     var date = LocalDate.now(Clinic.ZONE).plusDays(2);
     for (int i = 0; i < 7; i++) {
       boolean online = i % 2 == 1;
@@ -99,9 +105,9 @@ class Seed implements CommandLineRunner {
         new Session(
           d,
           online ? null : room,
+          online ? "ONLINE" : "PHYSICAL",
           start,
           start.plusHours(2),
-          online ? "ONLINE" : "PHYSICAL",
           12,
           10,
           new BigDecimal("2500"),
@@ -111,7 +117,7 @@ class Seed implements CommandLineRunner {
       if (i < 2) continue;
       long ap = clinic.book(
         patient,
-        new Book(sid, "Fictional follow-up for the demonstration.", null)
+        new Book(sid, null, "Fictional follow-up for the demonstration.")
       );
       if (i == 2) {
         clinic.mutate(patient, ap, "cancel", "");
@@ -163,7 +169,7 @@ class Seed implements CommandLineRunner {
                   "Arun Sample",
                   "second@example.test",
                   "000000000002",
-                  LocalDate.of(2001, 6, 3),
+                  "2001-06-03",
                   "Male",
                   "0700000002",
                   "2 Example Crescent"
@@ -172,10 +178,10 @@ class Seed implements CommandLineRunner {
               )
             ),
             "CUSTOMER",
-            0,
+            "Arun Sample",
             false
           ),
-          new Book(sid, "Demo visit", null)
+          new Book(sid, null, "Demo visit")
         );
       }
     }
