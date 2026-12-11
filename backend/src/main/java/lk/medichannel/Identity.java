@@ -72,6 +72,41 @@ class Identity {
     );
   }
 
+  void update(Actor a, Patient p) {
+    a.require("CUSTOMER");
+    db.run(
+      "update users set name_enc=?1,email_enc=?2,email_hash=?3 where id=?4",
+      c.encrypt(p.name()),
+      c.encrypt(p.email()),
+      c.hash(p.email()),
+      a.id()
+    );
+    patient(a.id(), p);
+  }
+
+  Map<String, Object> me(Actor a) {
+    var r = db.one("select name_enc,email_enc from users where id=?1", a.id());
+    var out = new LinkedHashMap<String, Object>(
+      Map.of(
+        "id",
+        a.id(),
+        "role",
+        a.role(),
+        "temporary",
+        a.temporary(),
+        "name",
+        c.decrypt(r.get("name_enc")),
+        "email",
+        c.decrypt(r.get("email_enc"))
+      )
+    );
+    if (a.role().equals("CUSTOMER")) db.one(
+      "select nic_enc,dob_enc,gender_enc,phone_enc,address_enc from patients where id=?1",
+      a.id()
+    ).forEach((k, v) -> out.put(k.replace("_enc", ""), c.decrypt(v)));
+    return out;
+  }
+
   @Transactional(noRollbackFor = Fault.class)
   Map<String, Object> login(Login f, String ip) {
     var rows = db.rows(
@@ -125,5 +160,21 @@ class Identity {
       temp,
       id
     );
+  }
+
+  List<Map<String, Object>> users(String search, int page, boolean staffOnly) {
+    var rows = db.rows(
+      "select u.id,u.role,u.active,u.name_enc,u.email_enc from users u left join patients p on p.id=u.id where (?1='' or u.email_hash=?2 or p.nic_hash=?2) and (not ?3 or u.role='DOCTOR') order by u.id limit 50 offset ?4",
+      search,
+      c.hash(search),
+      staffOnly,
+      Math.max(0, (long) page) * 50
+    );
+    for (var r : rows) {
+      r.put("name", c.decrypt(r.remove("name_enc")));
+      if (staffOnly) r.remove("email_enc");
+      else r.put("email", c.decrypt(r.remove("email_enc")));
+    }
+    return rows;
   }
 }
