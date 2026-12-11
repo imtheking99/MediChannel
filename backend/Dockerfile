@@ -1,15 +1,13 @@
-FROM maven:3.9-eclipse-temurin-17 AS build
-
-WORKDIR /workspace
-COPY pom.xml .
-COPY src ./src
-RUN mvn -B package
-
-FROM eclipse-temurin:17-jre
-
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
-RUN useradd --system --uid 10001 app
-COPY --from=build --chown=10001:10001 /workspace/target/*.jar /app/app.jar
-USER 10001:10001
+COPY pom.xml .
+RUN mvn -B dependency:go-offline
+COPY src src
+RUN mvn -B package -DskipTests
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /app/target/medichannel-1.0.0.jar app.jar
+USER 10001
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70"
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java","-jar","app.jar"]

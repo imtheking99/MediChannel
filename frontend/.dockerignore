@@ -1,6 +1,3 @@
-.git
-.env
-.env.*
-.next
+.env*
 node_modules
-npm-debug.log*
+.next

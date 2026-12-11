@@ -1,6 +1,2 @@
-.git
-.env
-.env.*
 target
-*.class
-*.log
+.env*
