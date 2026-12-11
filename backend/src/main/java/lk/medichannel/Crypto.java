@@ -20,7 +20,8 @@ class Crypto {
     return b;
   }
 
-  private final byte[] aes = key("AES_KEY");
+  private final byte[] aes = key("AES_KEY"),
+    hmac = key("HMAC_KEY");
   private final SecureRandom rng = new SecureRandom();
 
   String encrypt(String s) {
@@ -57,6 +58,20 @@ class Crypto {
       return new String(
         c.doFinal(Base64.getDecoder().decode(p[1])),
         StandardCharsets.UTF_8
+      );
+    } catch (GeneralSecurityException e) {
+      throw new IllegalStateException();
+    }
+  }
+
+  String hash(String s) {
+    try {
+      Mac m = Mac.getInstance("HmacSHA256");
+      m.init(new SecretKeySpec(hmac, "HmacSHA256"));
+      return HexFormat.of().formatHex(
+        m.doFinal(
+          s.strip().toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8)
+        )
       );
     } catch (GeneralSecurityException e) {
       throw new IllegalStateException();
