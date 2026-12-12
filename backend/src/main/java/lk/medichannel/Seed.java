@@ -8,6 +8,14 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import lk.medichannel.Forms.Book;
+import lk.medichannel.Forms.Note;
+import lk.medichannel.Forms.Patient;
+import lk.medichannel.Forms.Profile;
+import lk.medichannel.Forms.Rating;
+import lk.medichannel.Forms.Register;
+import lk.medichannel.Forms.Session;
+
 @Component
 class Seed implements CommandLineRunner {
 
@@ -134,9 +142,9 @@ class Seed implements CommandLineRunner {
             "No prescription in this example"
           )
         );
+        clinic.mutate(manager, ap, "payment", "CASH");
         clinic.mutate(doctor, ap, "complete", "");
         clinic.workflow(doctor, sid, "end", 0, "demo");
-        clinic.mutate(manager, ap, "payment", "CASH");
         ops.rating(patient, ap, new Rating(5, "The waiting time was clear."));
         db.run(
           "update feedback set status='APPROVED' where appointment=?1",
