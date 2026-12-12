@@ -1,4 +1,4 @@
-﻿package lk.medichannel;
+package lk.medichannel;
 
 import static lk.medichannel.Forms.*;
 
